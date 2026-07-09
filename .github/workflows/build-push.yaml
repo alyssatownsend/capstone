@@ -4,7 +4,23 @@ on:
   workflow_dispatch:
 
 jobs:
-  hello:
-    runs-on: ubuntu-24.04
+  build-push-container-images:
+    runs-on: ubuntu 24.04
     steps:
-      - run: echo "Hello world!"
+      - name: Checkout code
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 #v4.3.1
+        with:
+          fetch-depth: 0 # ensures git tags & full history of repo checked out
+
+      - name: Install task #to call on specific test tasks in taskfile under service > lang
+        uses: supplypike/setup-bin@8e3f88b4f143d9b5c3497f0fc12d45c83c123787 # v4.0.1
+        with:
+          uri: https://github.com/go-task/task/releases/download/v3.52.0/task_linux_amd64.tar.gz
+          name: task
+          version: v3.52.0
+
+      - name: Auth to DockerHub
+        uses: docker/login-action@af1e73f918a031802d376d3c8bbc3fe56130a9b0 # v4.4.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}

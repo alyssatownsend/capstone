@@ -1,6 +1,13 @@
 name: Run Tests
 
 on:
+  push:
+    branches:
+      - main
+    paths: #only runs on changes to these files
+      - services/**
+      - .github/workflows/test.yaml
+  pull_request: # calls for any PR, but will only run test job if filter job finds changes to specific paths
   workflow_dispatch:
 
 jobs:

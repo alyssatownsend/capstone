@@ -31,3 +31,22 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      - name: Compute image tag
+        id: image-tag
+        run: |
+          version=foo
+          image_tag=foobar
+          echo "version=${version}" >> $GITHUB_OUTPUT
+          echo "image_tag=${image_tag}" >> $GITHUB_OUTPUT
+          #TODO: generate actual version/tag
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6.18.0
+        with:
+          context: services/node/api-node
+          push: ${{ !env.ACT }}
+          tags: ${{ steps.image_tag.outputs.image_tag }}
+          platforms: linux/amd64
+          cache-from: type=gha
+          cache-to: type=gha, mode=max

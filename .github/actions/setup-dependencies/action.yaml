@@ -1,0 +1,13 @@
+name: "Setup Dependencies"
+description: "Setup tools/dependencies"
+# inputs: expect inputs later
+
+runs:
+  using: composite
+  steps:
+    - name: Install task #to call on specific test tasks in taskfile under service > lang
+      uses: supplypike/setup-bin@8e3f88b4f143d9b5c3497f0fc12d45c83c123787 # v4.0.1
+      with:
+        uri: https://github.com/go-task/task/releases/download/v3.52.0/task_linux_amd64.tar.gz
+        name: task
+        version: v3.52.0 # EVENTUALLY PULL OUT VERSION AS INPUT!!

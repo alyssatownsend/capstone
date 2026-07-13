@@ -30,14 +30,23 @@ jobs:
       # - name: Set up Docker Buildx
       #   uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
 
-      # - name: Compute image tag
-      #   id: image-tag
-      #   run: |
-      #     version=foo
-      #     image_tag=foobar
-      #     echo "version=${version}" >> $GITHUB_OUTPUT
-      #     echo "image_tag=${image_tag}" >> $GITHUB_OUTPUT
-      #     #TODO: generate actual version/tag
+      - name: Compute image tag
+        id: image-tag
+        working-directory: service/node/api-node # would actually be ${{ matrix.service }}, but I didn't set that up here
+        env:
+          ENVIRONMENT: production # eventually will be dynamic; hard-coding for now
+          SERVICE: service/node/api-node # actually ${{ matrix.service }} again
+        run: |
+          if [[ "$ENVIRONMENT" == "production"]]; then
+            version=$(task utils:generate-version -- "$SERVICE")
+            image_tag=$(task utils:generate-version-tag -- "$SERVICE")
+          else
+            version=$(task utils:generate-extended-version -- "$SERVICE")
+            image_tag=$(task utils:generate-extended-version-tag -- "$SERVICE")
+          fi
+
+          echo "version=${version}" >> $GITHUB_OUTPUT
+          echo "image_tag=${image_tag}" >> $GITHUB_OUTPUT
 
       # - name: Build and push image
       #   uses: docker/build-push-action@v6.18.0

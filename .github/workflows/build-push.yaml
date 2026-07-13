@@ -14,35 +14,37 @@ jobs:
 
       - name: Install task #to call on specific test tasks in taskfile under service > lang
         uses: ./.github/actions/setup-dependencies
-
-      - name: Auth to DockerHub
-        if: ${{ !env.ACT }} # When testing, usually don't want to push container images. So only auth to Dockerhub if the ACT variable is false.
-        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
         with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          task_version: v3.44.1
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392 # v3.6.0
+      # - name: Auth to DockerHub
+      #   if: ${{ !env.ACT }} # When testing, usually don't want to push container images. So only auth to Dockerhub if the ACT variable is false.
+      #   uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1 # v3.5.0
+      #   with:
+      #     username: ${{ vars.DOCKERHUB_USERNAME }}
+      #     password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      # - name: Set up QEMU
+      #   uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392 # v3.6.0
 
-      - name: Compute image tag
-        id: image-tag
-        run: |
-          version=foo
-          image_tag=foobar
-          echo "version=${version}" >> $GITHUB_OUTPUT
-          echo "image_tag=${image_tag}" >> $GITHUB_OUTPUT
-          #TODO: generate actual version/tag
+      # - name: Set up Docker Buildx
+      #   uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
 
-      - name: Build and push image
-        uses: docker/build-push-action@v6.18.0
-        with:
-          context: services/node/api-node
-          push: ${{ !env.ACT }}
-          tags: ${{ steps.image_tag.outputs.image_tag }}
-          platforms: linux/amd64
-          cache-from: type=gha
-          cache-to: type=gha, mode=max
+      # - name: Compute image tag
+      #   id: image-tag
+      #   run: |
+      #     version=foo
+      #     image_tag=foobar
+      #     echo "version=${version}" >> $GITHUB_OUTPUT
+      #     echo "image_tag=${image_tag}" >> $GITHUB_OUTPUT
+      #     #TODO: generate actual version/tag
+
+      # - name: Build and push image
+      #   uses: docker/build-push-action@v6.18.0
+      #   with:
+      #     context: services/node/api-node
+      #     push: ${{ !env.ACT }}
+      #     tags: ${{ steps.image_tag.outputs.image_tag }}
+      #     platforms: linux/amd64
+      #     cache-from: type=gha
+      #     cache-to: type=gha, mode=max
